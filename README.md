@@ -6,15 +6,38 @@ Will implement on-policy Sarsa and off policy Q-Learning exploration
 MatlabSimulation is first written to dicretize the states and rewards. Creating the Q-Learning and Sarsa Q values (action value functions)  
 
 instructions for people not from the Fall 2026 class:  
+First and foremost, be sure to have Docker Desktop and latest WSL 2 integration running!  
+
+Build micro-ROS library used by the firmware first. using VSCode, open micro-ros-builder folder  
+Use Dev Containers: ReOpen in Container  
+in the container, open terminal.  
+run command "grep RMW_UXRCE_MAX_PUBLISHERS colcon.meta"  
+you should see the output "-DRMW_UXRCE_MAX_PUBLISHERS=3"
+if you are using windows host machine, run "bash build-library2.sh"  
+else, run "bash build-library.sh"  
+this will create "libmicroros" in the firmware/pico_fusion directory. inside will have    
+libmicroros.a and "include" folders   
+
+
 I am using the pico firmware from the sensor fusion lab.  
 To compile the Pico 2w firmware be sure in the firmware/pico_fusion folder create a file named "wifi_config.h" that follows the format of "wifi_config.example.h"  
-where
+where:  
 WIFI_SSID is the name of your wifi network  
 WIFI_PASSWORD is your own network password (do not share)  
 ROS_AGENT_IP is the ip address of your machine your are running the scripts on  
-ROS_AGENT_PORT  is 8888 stays the same  
+ROS_AGENT_PORT  is port number 8888 stays the same  
 
 the firmware is for raspberry pi PICO 2W  
 it is compiled in VS Code and raspberry pi PICO sdk extensions  
-Installs the extensions and there should be an option to compile the project  
-(be sure the open folder is the firmware/pico_fusion) on the command pallate 
+Installs the extensions and there should be an option to compile the project   
+(be sure the open folder is the firmware/pico_fusion) on the command pallate  
+
+After compiling the firmware, there should be a "build" directory made "pico_fusion.uf2" file in it.  
+with  to flash the PICO 2W, plug in the USB while holding the BOOTSEL button.  
+This will open a USB drive partition. drop the uf2 file in the partition, the partition it will  
+disappear and flash the PICO 2W. In the VS Code serial monitor you should see message  
+"Waiting for micro-ROS Agent..."  
+
+To flash camera, be sure to past the same "wifi_config.h" file in the esp32cam_camera  
+directory. Use the PlatformIO extension in VS code to build, then PlatformIO: Upload  
+command to flash the camera (ESP32-CAM with pins seated on the ESP32-CAM-MB)
