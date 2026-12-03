@@ -9,7 +9,7 @@ instructions for people not from the Fall 2026 class:
 First and foremost, be sure to have Docker Desktop and latest WSL 2 integration running!  
 
 Build micro-ROS library used by the firmware first. using VSCode, open micro-ros-builder folder  
-Use Dev Containers: ReOpen in Container  
+Use VSCode command Dev Containers: ReOpen in Container  
 in the container, open terminal.  
 run command "grep RMW_UXRCE_MAX_PUBLISHERS colcon.meta"  
 you should see the output "-DRMW_UXRCE_MAX_PUBLISHERS=3"
@@ -34,7 +34,7 @@ Installs the extensions and there should be an option to compile the project
 
 After compiling the firmware, there should be a "build" directory made "pico_fusion.uf2" file in it.  
 with  to flash the PICO 2W, plug in the USB while holding the BOOTSEL button.  
-This will open a USB drive partition. drop the uf2 file in the partition, the partition it will  
+This will open a USB drive partition. drop the uf2 file in the partition, the partition will  
 disappear and flash the PICO 2W. In the VS Code serial monitor you should see message  
 "Waiting for micro-ROS Agent..."  
 
