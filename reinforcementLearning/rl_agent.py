@@ -70,7 +70,7 @@ def main():
     vision_tools.get_client()
     agent = build_agent()
     print(f"Vision robot agent ready (planner: {OLLAMA_MODEL}, vision: "
-          f"{os.environ.get('VISION_MODEL', 'gemma4')}, tools: {AGENT_TOOLS}). "
+          f"{os.environ.get('VISION_MODEL', 'gemma4')}). "
           "Type 'quit' to exit.")
 
     #load the action value functions trained in matlab
@@ -89,21 +89,45 @@ def main():
         exit(1)
 
     try:
-        current_state = states[0]
+        state_idx = 0
+        current_state = states[state_idx]
+        ask_blue = "do you see a blue ball? answer in yes or no only!"
+        ask_red ="do you see a pink ball? answer in yes or no only!"
         while not current_state.terminal:
             try:
-                request = input("You> ").strip()
+                print(ask_blue)
+                ans_blue = agent.invoke(ask_blue)
+                print(f"ROSA> {ans_blue}")
+
+                print(ask_red)
+                ans_red = agent.invoke(ask_red)
+                print(f"ROSA> {ans_red}")
             except (EOFError, KeyboardInterrupt):
                 print()
                 break
-            if request.lower() in ("quit", "exit"):
+
+            try:
+                action = chooseAction(current_state, Q[state_idx, :])
+                request = actionToWords(action)
+                print(f"current state is : {state_idx} angle: {current_state.angle}")
+                print(request)
+            except (EOFError, KeyboardInterrupt):
+                print()
                 break
+            
             if request:
                 try:
                     print(f"ROSA> {agent.invoke(request)}")
+
+                    
                 except KeyboardInterrupt:
                     odom_tools.get_robot().stop()
                     print("\nInterrupted. The robot was stopped.")
+            
+            state_idx = stateActionTransition(action, state_idx, len(states))
+            current_state = states[state_idx]
+            
+            
     finally:
         vision_tools.close_client()
         odom_tools.close_robot()

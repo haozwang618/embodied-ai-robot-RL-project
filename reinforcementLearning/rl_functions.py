@@ -55,9 +55,9 @@ def chooseAction(state, Qrow):
 def actionToWords(action):
     words = ""
     if action == 0:
-        words = "drive backward for 0.5 meters, velocity set at -0.1m/s "
+        words = "drive backward for 0.35 meters, velocity set at -0.1m/s "
     elif action == 1:
-        words = "drive forward for 0.5 meters, velocity set at 0.1m/s"
+        words = "drive forward for 0.35 meters, velocity set at 0.1m/s"
     elif action == 2:
         words = "turn left 45 degrees"
     elif action == 3:
