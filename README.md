@@ -7,6 +7,7 @@ MatlabSimulation is first written to dicretize the states and rewards. Creating 
 
 instructions for people not from the Fall 2026 class:  
 First and foremost, be sure to have Docker Desktop and latest WSL 2 integration running!  
+And Enable Host networking!
 
 Build micro-ROS library used by the firmware first. using VSCode, open micro-ros-builder folder  
 Use VSCode command Dev Containers: ReOpen in Container  
@@ -40,4 +41,7 @@ disappear and flash the PICO 2W. In the VS Code serial monitor you should see me
 
 To flash camera, be sure to past the same "wifi_config.h" file in the esp32cam_camera  
 directory. Use the PlatformIO extension in VS code to build, then PlatformIO: Upload  
-command to flash the camera (ESP32-CAM with pins seated on the ESP32-CAM-MB)
+command to flash the camera (ESP32-CAM with pins seated on the ESP32-CAM-MB)  
+
+After loading the camera firmware, in the serial monitor, be sure to write down the  
+IP address of the camera capture, which you can view on your web browser  
