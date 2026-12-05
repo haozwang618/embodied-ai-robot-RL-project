@@ -72,4 +72,5 @@ this will launch the sensor_fusion nodes (Odometry, imu offets, and EKF localiza
 ```bash  
 python3 python3 reinforcementLearning/rl_agent.py  
 ```  
-this command will run the agent that reads the action value function matrix and run the script live   
+this command will run the agent that reads the action value function matrix and run the script live  
+Be sure to launch vision and sensor fusion (in seperate terminals) prior to running the agent script 
