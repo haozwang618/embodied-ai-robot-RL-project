@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import odom_tools  # noqa: E402
 import vision_tools  # noqa: E402
 from rl_functions import *
-
+from pathlib import Path
 """
 the following is to load the action-value functions from simulation performed
 by matlab. 
@@ -19,6 +19,10 @@ by matlab.
 MatlabPath = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "MatlabSimulation")
 SARSA_File = MatlabPath + '/qsarsa.csv'
 QLEARNING_File = MatlabPath + '/qqlearning.csv'
+LIVE_SARSA_File = Path('live_sarsa.csv')
+LIVE_QLearning_File = Path('live_QLearning.csv')
+alpha = 0.5
+gamma = 0.9
 
 
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
@@ -79,13 +83,25 @@ def main():
 
     states = init_states()
     Q = np.zeros((len(states), 4))
-    choice = int(input("Enter 0 for Sarsa or 1 for Q-Learning: "))
+    choice = int(input("Enter 0 for Sarsa or 1 for Q-Learning, 2 for live Sarsa, 3 for live Q Learning: "))
     if choice == 0:
         Q = Q_SARSA
     elif choice == 1:
         Q = Q_QLEARNING
+    elif choice == 2 and LIVE_SARSA_File.is_file():
+        try:
+            Q = np.loadtxt(LIVE_SARSA_File)
+        except FileNotFoundError:
+            print("could not find the Live_Sarsa file")
+            exit(1)
+    elif choice == 3 and LIVE_QLearning_File.is_file():
+        try:
+            Q = np.loadtxt(LIVE_QLearning_File)
+        except FileNotFoundError:
+            print("could not find the LIVE_QLearning file")
+            exit(1)
     else:
-        print("neither choice is chosen, exiting program")
+        print("choice is not valid, exiting program")
         exit(1)
 
     try:
@@ -102,12 +118,30 @@ def main():
                 print(ask_red)
                 ans_red = agent.invoke(ask_red)
                 print(f"ROSA> {ans_red}")
+                R = 0
             except (EOFError, KeyboardInterrupt):
                 print()
                 break
 
             try:
+                
                 action = chooseAction(current_state, Q[state_idx, :])
+
+                if "Yes," in ans_blue or "yes," in ans_blue or "Yes" in ans_blue or "yes" in ans_blue:
+                    R =  2
+                    print("goal found!")
+                    if current_state.committed is False:
+                        action = 1
+                    else:
+                        current_state.terminal = True
+                        break
+                elif "Yes," in ans_red or "yes," in ans_red or "Yes" in ans_red or "yes" in ans_red:
+                    print("red ball! very bad!")
+                    R = -4
+                elif state_idx != 0:
+                    print("neither, business as usual")
+                    R = -2
+
                 request = actionToWords(action)
                 print(f"current state is : {state_idx} angle: {current_state.angle}")
                 print(request)
@@ -123,12 +157,27 @@ def main():
                 except KeyboardInterrupt:
                     odom_tools.get_robot().stop()
                     print("\nInterrupted. The robot was stopped.")
-            
-            state_idx = stateActionTransition(action, state_idx, len(states))
+
+            #update Q
+           
+            next_idx = stateActionTransition(action, state_idx, len(states))
+
+            #if its on-policy TD Sarsa
+            if choice ==0 or choice ==2:
+                next_action = chooseAction(states[next_idx], Q[next_idx, :])
+                Q[state_idx, action] = Q[state_idx, action] + alpha*(R +gamma*Q[next_idx, next_action] - Q[state_idx, action])
+            elif choice ==1 or choice ==3:
+                Q[state_idx, action] = Q[state_idx, action] + alpha*(R + gamma*max(Q[next_idx, AvailableAction(states[next_idx])]) - Q[state_idx, action])
+
+            state_idx = next_idx
             current_state = states[state_idx]
             
             
     finally:
+        if choice == 0 or choice == 2:
+            np.savetxt(LIVE_SARSA_File, Q, delimiter=",")
+        elif choice == 1 or choice == 3:
+            np.savetxt(LIVE_QLearning_File, Q, delimiter=",")
         vision_tools.close_client()
         odom_tools.close_robot()
 
