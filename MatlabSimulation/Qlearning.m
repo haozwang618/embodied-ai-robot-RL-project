@@ -14,9 +14,6 @@ function Q = Qlearning(states, rewards)
             Q(state_idx, action) = Q(state_idx, action) + alpha*(rewards(next_idx) + ...
                 gamma*max(Q(next_idx, AvailableAction(states(next_idx)))) - Q(state_idx, action));
 
-             if next_idx == 8
-                %disp('here')
-            end
 
             state_idx = next_idx;
             current_state = states(state_idx);

@@ -14,10 +14,6 @@ function Q = Sarsa(states, rewards)
             Q(state_idx, action) = Q(state_idx, action) + alpha*(rewards(next_idx) + ...
                 gamma*Q(next_idx, next_action) - Q(state_idx, action));
 
-             if next_idx == 8
-                %disp('here')
-            end
-
             state_idx = next_idx;
             current_state = states(state_idx);
            
