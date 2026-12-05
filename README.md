@@ -45,3 +45,28 @@ command to flash the camera (ESP32-CAM with pins seated on the ESP32-CAM-MB)
 
 After loading the camera firmware, in the serial monitor, be sure to write down the  
 IP address of the camera capture, which you can view on your web browser  
+
+"wiring" directory is for people outside of the class to get an idea of the wiring  
+on Fritz in the hardware setup that we did  
+
+Again, you must have ollama and Docker desktop installed
+
+to run the ROS nodes. in the top directory, have Docker desktop running  
+"""bash 
+docker compose up -d --build  
+"""  
+this will build the docker linux container. in a seperate terminal:  
+"""bash  
+docker compose exec final-rl bash  
+"""  
+this will take you into the container  
+"""bash
+ ros2 launch /workspace/launch/vision.launch.py camera_url:=http://CAMERA_IP/capture  
+"""  
+this command will run the vision node  
+"""bash  
+ ros2 launch /workspace/launch/sensor_fusion.launch.py wheel_diameter:=0.0629 wheel_separation:=0.1291 imu_x:=-0.051 imu_y:=-0.019 imu_z:=0.025  
+ """  
+ this will launch the sensor_fusion nodes (Odometry, imu offets, and EKF localization nodes)  
+
+ 
