@@ -52,21 +52,24 @@ on Fritz in the hardware setup that we did
 Again, you must have ollama and Docker desktop installed
 
 to run the ROS nodes. in the top directory, have Docker desktop running  
-"""bash 
+```bash  
 docker compose up -d --build  
-"""  
+```  
 this will build the docker linux container. in a seperate terminal:  
-"""bash  
+```bash  
 docker compose exec final-rl bash  
-"""  
+```  
 this will take you into the container  
-"""bash
+```bash  
  ros2 launch /workspace/launch/vision.launch.py camera_url:=http://CAMERA_IP/capture  
-"""  
+```  
 this command will run the vision node  
-"""bash  
- ros2 launch /workspace/launch/sensor_fusion.launch.py wheel_diameter:=0.0629 wheel_separation:=0.1291 imu_x:=-0.051 imu_y:=-0.019 imu_z:=0.025  
- """  
- this will launch the sensor_fusion nodes (Odometry, imu offets, and EKF localization nodes)  
-
- 
+```bash  
+ros2 launch /workspace/launch/sensor_fusion.launch.py wheel_diameter:=0.0629 wheel_separation:=0.1291 imu_x:=-0.051 imu_y:=-0.019 imu_z:=0.025  
+```  
+this will launch the sensor_fusion nodes (Odometry, imu offets, and EKF localization nodes)  
+  
+```bash  
+python3 python3 reinforcementLearning/rl_agent.py  
+```  
+this command will run the agent that reads the action value function matrix and run the script live   
